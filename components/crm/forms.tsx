@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
+import Loader from "./Loader";
 import { btn } from "./ui";
 
 type State = { error?: string; ok?: string } | undefined;
@@ -9,9 +10,39 @@ type State = { error?: string; ok?: string } | undefined;
 export function Submit({ children, className = btn, pending: pendingLabel = "Zapisuję…" }: { children: React.ReactNode; className?: string; pending?: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={className}>
-      {pending ? pendingLabel : children}
+    <button type="submit" disabled={pending} aria-busy={pending} className={`${className} items-center`}>
+      {pending ? (
+        <span className="inline-flex items-center gap-2">
+          <Loader />
+          {pendingLabel}
+        </span>
+      ) : (
+        children
+      )}
     </button>
+  );
+}
+
+// Zwykły przycisk formularza akcji serwera: po kliknięciu, dopóki akcja trwa, zamiast napisu
+// pokazuje kropkę objeżdżającą kwadrat. Napis zostaje niewidoczny pod spodem, więc przycisk nie zmienia rozmiaru.
+export function PendingButton({ children, className = "", ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  const { pending } = useFormStatus();
+  return (
+    <button {...rest} disabled={pending || rest.disabled} aria-busy={pending} className={`relative ${className}`}>
+      <Pending pending={pending}>{children}</Pending>
+    </button>
+  );
+}
+
+function Pending({ pending, children }: { pending: boolean; children: React.ReactNode }) {
+  if (!pending) return <>{children}</>;
+  return (
+    <>
+      <span className="invisible">{children}</span>
+      <span className="absolute inset-0 flex items-center justify-center">
+        <Loader />
+      </span>
+    </>
   );
 }
 
@@ -44,10 +75,11 @@ export function ActionForm({
 }
 
 // Przycisk z potwierdzeniem (np. usunięcie)
-export function ConfirmButton({ children, message, className }: { children: React.ReactNode; message: string; className?: string }) {
+export function ConfirmButton({ children, message, className = "" }: { children: React.ReactNode; message: string; className?: string }) {
+  const { pending } = useFormStatus();
   return (
-    <button type="submit" className={className} onClick={(e) => { if (!confirm(message)) e.preventDefault(); }}>
-      {children}
+    <button type="submit" disabled={pending} aria-busy={pending} className={`relative ${className}`} onClick={(e) => { if (!confirm(message)) e.preventDefault(); }}>
+      <Pending pending={pending}>{children}</Pending>
     </button>
   );
 }

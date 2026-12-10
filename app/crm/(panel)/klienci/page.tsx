@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/crm/auth";
 import { db } from "@/lib/crm/db";
 import { clientKinds, label } from "@/lib/crm/labels";
 import { clients, listings } from "@/lib/crm/schema";
+import { PendingButton } from "@/components/crm/forms";
 
 export const metadata: Metadata = { title: "Klienci" };
 
@@ -37,7 +38,7 @@ export default async function Klienci({ searchParams }: { searchParams: Promise<
           <option value="">Wszyscy</option>
           {clientKinds.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </AutoSubmitSelect>
-        <button className="hidden rounded-full bg-white px-5 py-2.5 text-sm font-semibold hover:text-plum-900 sm:block">Filtruj</button>
+        <PendingButton className="hidden rounded-full bg-white px-5 py-2.5 text-sm font-semibold hover:text-plum-900 sm:block">Filtruj</PendingButton>
       </form>
       {rows.length ? (
         <ul className="grid gap-2 md:grid-cols-2">

@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { asc, desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import AppSetup from "@/components/crm/AppSetup";
-import { ActionForm, Submit } from "@/components/crm/forms";
+import { ActionForm, Submit, PendingButton } from "@/components/crm/forms";
 import { Badge, Field, PageHead, btnGhost, card, input, when } from "@/components/crm/ui";
 import { requireUser } from "@/lib/crm/auth";
 import { db } from "@/lib/crm/db";
@@ -71,7 +71,7 @@ export default async function Ustawienia() {
           <div className="flex flex-wrap gap-2">
             <Link href="/" target="_blank" className={btnGhost}>Strona Elstate ↗</Link>
             <form action={logout}>
-              <button className={btnGhost}>Wyloguj</button>
+              <PendingButton className={btnGhost}>Wyloguj</PendingButton>
             </form>
           </div>
         </section>
@@ -128,7 +128,7 @@ export default async function Ustawienia() {
                   <div className="flex gap-1.5">
                     <form action={toggleUser}>
                       <input type="hidden" name="id" value={u.id} />
-                      <button className={btnGhost}>{u.active ? "Wyłącz" : "Włącz"}</button>
+                      <PendingButton className={btnGhost}>{u.active ? "Wyłącz" : "Włącz"}</PendingButton>
                     </form>
                     <ActionForm action={resetUser2fa} className="contents">
                       <input type="hidden" name="id" value={u.id} />
@@ -177,7 +177,7 @@ export default async function Ustawienia() {
             {mailReady() && me.totpEnabled && (
               <form action={toggleEmailOtp} className="mt-3">
                 <input type="hidden" name="on" value={me.emailOtp ? "0" : "1"} />
-                <button className={btnGhost}>{me.emailOtp ? "Wyłącz kod na e-mail" : "Pozwól też na kod na e-mail"}</button>
+                <PendingButton className={btnGhost}>{me.emailOtp ? "Wyłącz kod na e-mail" : "Pozwól też na kod na e-mail"}</PendingButton>
               </form>
             )}
             {!mailReady() && <p className="mt-2 text-xs text-graphite/50">Kod na e-mail zadziała po ustawieniu wysyłki maili (RESEND_API_KEY lub SMTP_URL w Vercelu).</p>}

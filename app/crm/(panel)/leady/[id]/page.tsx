@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import Notes from "@/components/crm/Notes";
-import { ActionForm, Submit } from "@/components/crm/forms";
+import { ActionForm, Submit, PendingButton } from "@/components/crm/forms";
 import { Badge, Field, btnGhost, card, input, leadTone, pln, when } from "@/components/crm/ui";
 import { requireUser } from "@/lib/crm/auth";
 import { db } from "@/lib/crm/db";
@@ -106,11 +106,11 @@ export default async function Lead({ params }: { params: Promise<{ id: string }>
             <div className="flex flex-col gap-2">
               <form action={leadToClient}>
                 <input type="hidden" name="id" value={l.id} />
-                <button className={`${btnGhost} w-full`}>{l.clientId ? "Karta klienta →" : "Zapisz jako klienta"}</button>
+                <PendingButton className={`${btnGhost} w-full`}>{l.clientId ? "Karta klienta →" : "Zapisz jako klienta"}</PendingButton>
               </form>
               <form action={leadToListing}>
                 <input type="hidden" name="id" value={l.id} />
-                <button className={`${btnGhost} w-full`}>{l.listingId ? "Oferta w CRM →" : "Pozyskane: utwórz szkic oferty"}</button>
+                <PendingButton className={`${btnGhost} w-full`}>{l.listingId ? "Oferta w CRM →" : "Pozyskane: utwórz szkic oferty"}</PendingButton>
               </form>
             </div>
           </section>

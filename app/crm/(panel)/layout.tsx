@@ -4,6 +4,7 @@ import NavLink from "@/components/crm/NavLink";
 import { requireUser } from "@/lib/crm/auth";
 import { inboxCount } from "@/lib/crm/counts";
 import { logout } from "../auth-actions";
+import { PendingButton } from "@/components/crm/forms";
 
 // Układ panelu: na komputerze boczne menu, na telefonie (i w zainstalowanej aplikacji) górny pasek z logo
 // i dolny pasek zakładek pod kciukiem. Marginesy env(safe-area-inset-*) omijają wcięcie i pasek gestów iPhone'a.
@@ -40,7 +41,7 @@ export default async function Panel({ children }: { children: React.ReactNode })
             <div className="mt-3 flex gap-4 text-xs font-semibold text-pearl/60">
               <Link href="/" target="_blank" className="hover:text-pearl">Strona ↗</Link>
               <form action={logout}>
-                <button className="hover:text-pearl">Wyloguj</button>
+                <PendingButton className="hover:text-pearl">Wyloguj</PendingButton>
               </form>
             </div>
           </div>

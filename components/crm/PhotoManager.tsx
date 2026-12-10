@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { uploadPhoto } from "@/app/crm/(panel)/actions";
+import Loader from "./Loader";
 
 // Zdjęcia oferty: dodawanie (zmniejszane w przeglądarce do 2400 px, potem wysyłane po jednym),
 // zmiana kolejności (przeciąganiem myszką, na telefonie po przytrzymaniu palca) i usuwanie. Pierwsze zdjęcie to okładka na stronie. Lista trafia do formularza
@@ -176,7 +177,7 @@ export default function PhotoManager({ initial, prefix }: { initial: string[]; p
           disabled={Boolean(busy)}
           className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-graphite/20 text-sm font-semibold text-graphite/60 hover:border-plum-700 hover:text-plum-900"
         >
-          <span className="text-2xl">+</span>
+          {busy ? <Loader className="size-7" label={busy} /> : <span className="text-2xl">+</span>}
           {busy || "Dodaj zdjęcia"}
         </button>
       </div>

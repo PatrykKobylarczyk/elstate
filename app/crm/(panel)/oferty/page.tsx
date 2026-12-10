@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { and, asc, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
-import { ConfirmButton } from "@/components/crm/forms";
+import { ConfirmButton, PendingButton } from "@/components/crm/forms";
 import { Badge, Empty, PageHead, btnDanger, btnGhost, input, listingTone, pln } from "@/components/crm/ui";
 import { requireUser } from "@/lib/crm/auth";
 import { db } from "@/lib/crm/db";
@@ -48,7 +48,7 @@ export default async function Oferty({ searchParams }: { searchParams: Promise<{
       <form className="mb-6 grid max-w-xl gap-2 sm:grid-cols-[1fr_auto]">
         {sp.status && <input type="hidden" name="status" value={sp.status} />}
         <input name="q" defaultValue={sp.q} type="search" enterKeyHint="search" placeholder="Szukaj: tytuł, dzielnica, ulica…" className={input} />
-        <button className="hidden rounded-full bg-white px-5 py-2.5 text-sm font-semibold hover:text-plum-900 sm:block">Szukaj</button>
+        <PendingButton className="hidden rounded-full bg-white px-5 py-2.5 text-sm font-semibold hover:text-plum-900 sm:block">Szukaj</PendingButton>
       </form>
 
       {total === 0 && (
@@ -56,7 +56,7 @@ export default async function Oferty({ searchParams }: { searchParams: Promise<{
           <p className="font-display text-xl">Na stronie są teraz oferty startowe</p>
           <p className="mt-1 text-sm text-pearl/70">Przenieś je do CRM jednym kliknięciem, a potem edytuj, dodawaj zdjęcia i zmieniaj statusy tutaj.</p>
           <form action={importStarterListings} className="mt-4">
-            <button className="rounded-full bg-gold-500 px-5 py-2.5 text-sm font-semibold text-plum-950">Przenieś oferty ze strony do CRM</button>
+            <PendingButton className="rounded-full bg-gold-500 px-5 py-2.5 text-sm font-semibold text-plum-950">Przenieś oferty ze strony do CRM</PendingButton>
           </form>
         </div>
       )}
@@ -116,7 +116,7 @@ function StatusButton({ id, status, children }: { id: number; status: string; ch
     <form action={quickListingStatus}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="status" value={status} />
-      <button className={btnGhost}>{children}</button>
+      <PendingButton className={btnGhost}>{children}</PendingButton>
     </form>
   );
 }
