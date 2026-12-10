@@ -83,13 +83,12 @@ export default async function Oferty({ searchParams }: { searchParams: Promise<{
                 </span>
               </Link>
               {agent && <span className="text-xs text-graphite/45">{agent.split(" ")[0]}</span>}
-              <form action={quickListingStatus} className="flex items-center gap-2">
-                <input type="hidden" name="id" value={l.id} />
+              <div className="flex items-center gap-2">
                 <Badge tone={listingTone[l.status]}>{label(listingStatuses, l.status).replace(/ \(.*\)/, "")}</Badge>
-                {l.status === "szkic" && <button name="status" value="aktywna" className={btnGhost}>Opublikuj</button>}
-                {l.status === "aktywna" && <button name="status" value="rezerwacja" className={btnGhost}>Rezerwacja</button>}
-                {(l.status === "aktywna" || l.status === "rezerwacja") && <button name="status" value="sprzedana" className={btnGhost}>Sprzedana</button>}
-              </form>
+                {l.status === "szkic" && <StatusButton id={l.id} status="aktywna">Opublikuj</StatusButton>}
+                {l.status === "aktywna" && <StatusButton id={l.id} status="rezerwacja">Rezerwacja</StatusButton>}
+                {(l.status === "aktywna" || l.status === "rezerwacja") && <StatusButton id={l.id} status="sprzedana">Sprzedana</StatusButton>}
+              </div>
               <div className="flex items-center gap-2">
                 <Link href={`/crm/oferty/${l.id}/edycja`} className={btnGhost}>Edytuj</Link>
                 <form action={deleteListing}>
@@ -106,5 +105,18 @@ export default async function Oferty({ searchParams }: { searchParams: Promise<{
         <Empty>Brak ofert w tym widoku.</Empty>
       ) : null}
     </>
+  );
+}
+
+// Każdy przycisk statusu to osobny formularz z ukrytym polem „status”.
+// Nazwa i wartość klikniętego przycisku (<button name value>) nie trafiają do akcji serwera,
+// więc przy jednym wspólnym formularzu akcja dostawała pusty status i nic się nie działo.
+function StatusButton({ id, status, children }: { id: number; status: string; children: React.ReactNode }) {
+  return (
+    <form action={quickListingStatus}>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="status" value={status} />
+      <button className={btnGhost}>{children}</button>
+    </form>
   );
 }

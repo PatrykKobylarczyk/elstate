@@ -177,7 +177,7 @@ export async function quickListingStatus(f: FormData) {
   if (status === "aktywna" || status === "rezerwacja") {
     const [cur] = await d.select().from(listings).where(eq(listings.id, id));
     // niekompletnej oferty nie publikujemy z listy; edytor pokaże, czego brakuje
-    if (!cur?.price || !cur.area || !cur.district) redirect(`/crm/oferty/${id}/edycja`);
+    if (!cur?.price || !cur.area || !cur.district) redirect(`/crm/oferty/${id}/edycja?publikacja=brak`);
   }
   const [row] = await d.update(listings).set({ status, updatedAt: new Date() }).where(eq(listings.id, id)).returning({ slug: listings.slug });
   await log("listing_saved", { userId: user.id, subject: row?.slug, meta: { id, status } });
