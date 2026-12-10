@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import AuthCard from "@/components/crm/AuthCard";
-import { ActionForm, Submit } from "@/components/crm/forms";
+import { ActionForm, Submit, PendingButton } from "@/components/crm/forms";
 import { input } from "@/components/crm/ui";
 import { currentSession, has2fa } from "@/lib/crm/auth";
 import { mailReady } from "@/lib/crm/mail";
@@ -45,7 +45,7 @@ export default async function Kod({ searchParams }: { searchParams: Promise<{ me
         </p>
       )}
       <form action={logout} className="mt-2 text-center">
-        <button className="text-sm text-graphite/55 underline">Anuluj</button>
+        <PendingButton className="text-sm text-graphite/55 underline">Anuluj</PendingButton>
       </form>
     </AuthCard>
   ) : (
@@ -56,7 +56,7 @@ export default async function Kod({ searchParams }: { searchParams: Promise<{ me
       </ActionForm>
       {canEmail && resend}
       <form action={logout} className="mt-2 text-center">
-        <button className="text-sm text-graphite/55 underline">Anuluj</button>
+        <PendingButton className="text-sm text-graphite/55 underline">Anuluj</PendingButton>
       </form>
     </AuthCard>
   );

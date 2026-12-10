@@ -6,6 +6,7 @@ import Trend from "@/components/crm/ceny/Trend";
 import { Badge, Empty, Field, PageHead, card, input, when } from "@/components/crm/ui";
 import { requireUser } from "@/lib/crm/auth";
 import { GRUPY, KEYS, PAGE, POWIATY, RODZAJE, RYNKI, compare, lastImport, normalize, points, rows, summary, trend, type CenyQuery } from "@/lib/crm/ceny";
+import { PendingButton } from "@/components/crm/forms";
 
 export const metadata: Metadata = { title: "Ceny transakcyjne" };
 
@@ -126,7 +127,7 @@ export default async function Ceny({ searchParams }: { searchParams: Promise<Rec
           )}
         </div>
         <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-1 lg:col-start-4 lg:row-start-3">
-          <button className="inline-flex flex-1 items-center justify-center rounded-full bg-plum-900 px-5 py-2.5 text-sm font-semibold text-pearl hover:bg-plum-700">Pokaż</button>
+          <PendingButton className="inline-flex flex-1 items-center justify-center rounded-full bg-plum-900 px-5 py-2.5 text-sm font-semibold text-pearl hover:bg-plum-700">Pokaż</PendingButton>
           <Link href="/crm/ceny" className="rounded-full px-3 py-2.5 text-sm font-semibold text-graphite/60 hover:text-plum-900">Wyczyść</Link>
         </div>
       </form>

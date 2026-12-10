@@ -8,6 +8,7 @@ import { db } from "@/lib/crm/db";
 import { HIDDEN, INBOX, REVIEW, label, leadSources, leadStatuses } from "@/lib/crm/labels";
 import { leads, users } from "@/lib/crm/schema";
 import { quickLeadStatus } from "../actions";
+import { PendingButton } from "@/components/crm/forms";
 
 export const metadata: Metadata = { title: "Do kontaktu" };
 
@@ -78,7 +79,7 @@ export default async function Leady({ searchParams }: { searchParams: Promise<{ 
             <option key={k} value={k}>{v}</option>
           ))}
         </AutoSubmitSelect>
-        <button className="hidden rounded-full bg-white px-5 py-2.5 text-sm font-semibold hover:text-plum-900 sm:block">Filtruj</button>
+        <PendingButton className="hidden rounded-full bg-white px-5 py-2.5 text-sm font-semibold hover:text-plum-900 sm:block">Filtruj</PendingButton>
       </form>
 
       {rows.length ? (
@@ -109,12 +110,12 @@ export default async function Leady({ searchParams }: { searchParams: Promise<{ 
                     <form action={quickLeadStatus}>
                       <input type="hidden" name="id" value={l.id} />
                       <input type="hidden" name="status" value="nowy" />
-                      <button className="rounded-full bg-plum-900 px-3 py-1.5 text-xs font-semibold text-pearl hover:bg-plum-700">Do CRM</button>
+                      <PendingButton className="rounded-full bg-plum-900 px-3 py-1.5 text-xs font-semibold text-pearl hover:bg-plum-700">Do CRM</PendingButton>
                     </form>
                     <form action={quickLeadStatus}>
                       <input type="hidden" name="id" value={l.id} />
                       <input type="hidden" name="status" value="pominiety" />
-                      <button className="rounded-full border border-graphite/15 px-3 py-1.5 text-xs font-semibold text-graphite/60 hover:text-red-800">Pomiń</button>
+                      <PendingButton className="rounded-full border border-graphite/15 px-3 py-1.5 text-xs font-semibold text-graphite/60 hover:text-red-800">Pomiń</PendingButton>
                     </form>
                   </>
                 )}
@@ -123,12 +124,12 @@ export default async function Leady({ searchParams }: { searchParams: Promise<{ 
                     <form action={quickLeadStatus}>
                       <input type="hidden" name="id" value={l.id} />
                       <input type="hidden" name="status" value="w_kontakcie" />
-                      <button className="rounded-full bg-plum-900 px-3 py-1.5 text-xs font-semibold text-pearl hover:bg-plum-700">Biorę</button>
+                      <PendingButton className="rounded-full bg-plum-900 px-3 py-1.5 text-xs font-semibold text-pearl hover:bg-plum-700">Biorę</PendingButton>
                     </form>
                     <form action={quickLeadStatus}>
                       <input type="hidden" name="id" value={l.id} />
                       <input type="hidden" name="status" value="odrzucony" />
-                      <button className="rounded-full border border-graphite/15 px-3 py-1.5 text-xs font-semibold text-graphite/60 hover:text-red-800">Odrzuć</button>
+                      <PendingButton className="rounded-full border border-graphite/15 px-3 py-1.5 text-xs font-semibold text-graphite/60 hover:text-red-800">Odrzuć</PendingButton>
                     </form>
                   </>
                 )}

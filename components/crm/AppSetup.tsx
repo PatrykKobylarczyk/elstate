@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { INSTALL_EVENT } from "./CrmApp";
+import Loader from "./Loader";
 import { btn, btnGhost } from "./ui";
 
 type Push = "loading" | "unsupported" | "ios-browser" | "denied" | "off" | "on";
@@ -25,7 +26,7 @@ export default function AppSetup() {
   const [canPrompt, setCanPrompt] = useState(false);
   const [ios, setIos] = useState(false);
   const [push, setPush] = useState<Push>("loading");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"" | "enable" | "disable" | "test">("");
   const [note, setNote] = useState("");
 
   useEffect(() => {
@@ -57,7 +58,7 @@ export default function AppSetup() {
   }
 
   async function enable() {
-    setBusy(true);
+    setBusy("enable");
     setNote("");
     try {
       const perm = await Notification.requestPermission();
@@ -73,12 +74,12 @@ export default function AppSetup() {
     } catch {
       setNote("Nie udało się włączyć powiadomień. Spróbuj jeszcze raz.");
     } finally {
-      setBusy(false);
+      setBusy("");
     }
   }
 
   async function disable() {
-    setBusy(true);
+    setBusy("disable");
     try {
       const sub = await (await registration()).pushManager.getSubscription();
       if (sub) {
@@ -88,15 +89,15 @@ export default function AppSetup() {
       setPush("off");
       setNote("");
     } finally {
-      setBusy(false);
+      setBusy("");
     }
   }
 
   async function test() {
-    setBusy(true);
+    setBusy("test");
     const r = await fetch("/api/crm/push", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ test: true }) }).catch(() => null);
     setNote(r?.ok ? "Wysłane. Powiadomienie powinno pojawić się za chwilę." : "Nie doszło. Wyłącz i włącz powiadomienia ponownie.");
-    setBusy(false);
+    setBusy("");
   }
 
   return (
@@ -131,12 +132,12 @@ export default function AppSetup() {
         <p className="font-semibold">Powiadomienia na tym urządzeniu</p>
         <p className="mt-1 text-graphite/60">Nowe wiadomości ze strony i ogłoszenia z nbota do przejrzenia, także gdy CRM jest zamknięty.</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          {push === "off" && <button type="button" disabled={busy} onClick={enable} className={btn}>Włącz powiadomienia</button>}
+          {push === "off" && <button type="button" disabled={!!busy} onClick={enable} className={btn}>{busy === "enable" && <Loader />}Włącz powiadomienia</button>}
           {push === "on" && (
             <>
               <span className="mr-1 inline-flex items-center gap-2 font-semibold text-emerald-800"><span className="size-2 rounded-full bg-emerald-600" />Włączone</span>
-              <button type="button" disabled={busy} onClick={test} className={btnGhost}>Wyślij próbne</button>
-              <button type="button" disabled={busy} onClick={disable} className={btnGhost}>Wyłącz</button>
+              <button type="button" disabled={!!busy} onClick={test} className={btnGhost}>{busy === "test" && <Loader />}Wyślij próbne</button>
+              <button type="button" disabled={!!busy} onClick={disable} className={btnGhost}>{busy === "disable" && <Loader />}Wyłącz</button>
             </>
           )}
           {push === "denied" && <p className="text-graphite/60">Zablokowane w ustawieniach telefonu lub przeglądarki. Zezwól na powiadomienia dla Elstate i wróć tutaj.</p>}
