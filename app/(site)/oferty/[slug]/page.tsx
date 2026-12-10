@@ -20,6 +20,13 @@ import { contact, floorLabel, formatArea, formatPrice, pricePerM2, roomsLabel, t
 
 const kind: Record<string, string> = { mieszkania: "Mieszkanie", domy: "Dom", dzialki: "Działka", lokale: "Lokal" };
 
+// Tytuł bez rozjechanych kawałków: „96,9 m²” zostaje w jednej linii (twarda spacja przed jednostką),
+// a jednoliterowe „i”, „z”, „w”… nie wiszą na końcu linii, tylko przechodzą z następnym słowem
+const tidyTitle = (t: string) =>
+  t
+    .replace(/(\d)\s+(m²|m2|ha|pok\.|zł)(?=$|[\s,.;:)])/g, "$1\u00a0$2")
+    .replace(/(^|\s)([aiouwzAIOUWZ])\s+/g, "$1$2\u00a0");
+
 type Props = { params: Promise<{ slug: string }> };
 
 // strona odświeża się sama po zapisie oferty w CRM (revalidatePath), a dodatkowo co 10 minut
@@ -119,36 +126,37 @@ export default async function Oferta({ params }: Props) {
             </div>
           </div>
         )}
-        {/* blenda pod napisami i wąski pas u góry pod menu; na telefonie tytuł i parametry zajmują większą część
-            ekranu, więc blenda jest czarna, ciemniejsza i sięga wyżej; od md tylko dolna 1/3 zdjęcia */}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(0,0,0,0.95),rgba(0,0,0,0.85)_35%,rgba(0,0,0,0.6)_58%,rgba(0,0,0,0)_82%),linear-gradient(to_bottom,rgba(0,0,0,0.4),rgba(0,0,0,0)_14%)] md:bg-[linear-gradient(to_top,rgba(42,42,45,0.92),rgba(42,42,45,0.6)_14%,rgba(42,42,45,0)_33.3%),linear-gradient(to_bottom,rgba(42,42,45,0.35),rgba(42,42,45,0)_14%)]" />
+        {/* blenda pod napisami i pas u góry pod menu. Zdjęcia z CRM bywają bardzo jasne (białe ściany), więc od md
+            blenda sięga ~2/3 wysokości, a pod tekstem zdjęcie jest lekko rozmyte; na telefonie czarna i wyżej */}
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(0,0,0,0.95),rgba(0,0,0,0.85)_35%,rgba(0,0,0,0.6)_58%,rgba(0,0,0,0)_82%),linear-gradient(to_bottom,rgba(0,0,0,0.5),rgba(0,0,0,0)_16%)] md:bg-[linear-gradient(to_top,rgba(28,28,31,0.92),rgba(28,28,31,0.78)_22%,rgba(28,28,31,0.45)_45%,rgba(28,28,31,0)_68%),linear-gradient(to_bottom,rgba(28,28,31,0.6),rgba(28,28,31,0.25)_12%,rgba(28,28,31,0)_24%)]" />
+        {hasPhoto && <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 hidden h-[55%] backdrop-blur-[6px] [mask-image:linear-gradient(to_top,black_45%,transparent)] md:block" />}
 
-        <div className="mx-auto mt-auto w-full max-w-[96rem] px-5 pb-8 pt-32 [text-shadow:0_2px_30px_rgba(42,42,45,0.5)] md:px-10 md:pb-12">
-          <div className="flex animate-rise flex-wrap items-center gap-2">
-            <Link href="/oferty" className="mr-1 inline-flex items-center gap-2 rounded-full bg-graphite/45 px-3.5 py-1.5 text-xs text-pearl backdrop-blur-md transition-colors hover:bg-graphite/70">
+        <div className="mx-auto mt-auto w-full max-w-[96rem] px-5 pb-8 pt-32 [text-shadow:0_1px_2px_rgba(0,0,0,0.35),0_2px_30px_rgba(28,28,31,0.6)] md:px-10 md:pb-12">
+          <div className="flex animate-rise flex-wrap items-center gap-2 [text-shadow:none]">
+            <Link href="/oferty" className="mr-1 inline-flex items-center gap-2 rounded-full bg-graphite-950/65 px-3.5 py-1.5 text-xs text-pearl backdrop-blur-md transition-colors hover:bg-graphite-950/85">
               <Arrow dir="left" /> Oferty
             </Link>
             <span className="rounded-full bg-pearl px-3.5 py-1.5 text-xs font-semibold text-plum-900">{deal}</span>
             {l.reserved && <span className="rounded-full bg-gold-500 px-3.5 py-1.5 text-xs font-semibold text-plum-950">Rezerwacja</span>}
-            <span className="rounded-full bg-graphite/45 px-3.5 py-1.5 text-xs text-pearl backdrop-blur-md">{[l.district, l.city].filter(Boolean).join(" · ")}</span>
+            <span className="rounded-full bg-graphite-950/65 px-3.5 py-1.5 text-xs text-pearl backdrop-blur-md">{[l.district, l.city].filter(Boolean).join(" · ")}</span>
           </div>
-          <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
-            <h1 className="max-w-[16ch] animate-rise font-display text-[clamp(2.6rem,6.4vw,6.5rem)] leading-[0.95] [animation-delay:120ms] lg:text-[clamp(3rem,min(6vw,10vh),6.5rem)]">
-              {l.title}
+          <div className="mt-5 grid gap-6 md:mt-6 md:gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+            <h1 className="max-w-[16ch] animate-rise font-display text-[clamp(2rem,8.2vw,2.6rem)] leading-[1] [animation-delay:120ms] [text-wrap:balance] md:text-[clamp(2.6rem,6.4vw,6.5rem)] md:leading-[0.95] lg:text-[clamp(3rem,min(6vw,10vh),6.5rem)]">
+              {tidyTitle(l.title)}
             </h1>
             <div className="animate-rise [animation-delay:220ms] lg:text-right">
-              <p className="font-display text-[clamp(2.2rem,4vw,3.6rem)] leading-none tabular-nums text-gold-300">{formatPrice(l)}</p>
-              {perM2 && <p className="mt-2 text-sm tabular-nums text-pearl/60">{perM2}</p>}
+              <p className="font-display text-[clamp(1.9rem,4vw,3.6rem)] leading-none tabular-nums text-gold-200">{formatPrice(l)}</p>
+              {perM2 && <p className="mt-2 text-sm tabular-nums text-pearl/80">{perM2}</p>}
             </div>
           </div>
-          <div className="mt-10 flex animate-rise flex-wrap items-center justify-between gap-4 border-t border-pearl/15 pt-6 [animation-delay:300ms]">
-            <ul className="flex flex-wrap gap-x-8 gap-y-2 text-sm text-pearl/80 md:text-base">
+          <div className="mt-8 flex animate-rise flex-wrap items-center justify-between gap-4 border-t border-pearl/20 pt-6 md:mt-10 [animation-delay:300ms]">
+            <ul className="flex flex-wrap gap-x-8 gap-y-2 text-sm font-medium text-pearl md:text-base">
               <li>{formatArea(l.area)}</li>
               <li>{roomsLabel(l.rooms)}</li>
               <li>{floor}</li>
               {l.year && <li>rok {l.year}</li>}
             </ul>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 [text-shadow:none]">
               {images.length > 0 && (
                 <OpenGallery className="btn-light py-3">
                   {images.length > 1 ? `Zobacz ${images.length} zdjęć` : "Powiększ zdjęcie"}
